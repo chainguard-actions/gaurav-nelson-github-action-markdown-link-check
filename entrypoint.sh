@@ -95,8 +95,13 @@ check_errors () {
          cat error.txt
          printf "\n"
          echo -e "${YELLOW}=========================================================================${NC}"
-         safe_output=$(printf '%s' "$(cat error.txt)" | tr -d '\n\r')
-         echo "MLC_OUTPUT=${safe_output}" >> "$GITHUB_ENV"
+         EOF_DELIM="EOF_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+         {
+            echo "MLC_OUTPUT<<${EOF_DELIM}"
+            cat error.txt
+            if [ -n "$(tail -c1 error.txt)" ]; then echo ""; fi
+            echo "${EOF_DELIM}"
+         } >> "$GITHUB_ENV"
          exit 113
       else
          echo -e "${YELLOW}=========================> MARKDOWN LINK CHECK <=========================${NC}"
