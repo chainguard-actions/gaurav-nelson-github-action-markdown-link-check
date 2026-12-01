@@ -95,12 +95,12 @@ check_errors () {
          cat error.txt
          printf "\n"
          echo -e "${YELLOW}=========================================================================${NC}"
-         mlc_delimiter="mlc_$(openssl rand -hex 16)"
+         mlc_delimiter="EOF_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
          {
             printf 'MLC_OUTPUT<<%s\n' "$mlc_delimiter"
             cat error.txt
             printf '%s\n' "$mlc_delimiter"
-         } >> "$GITHUB_OUTPUT"
+         } >> "$GITHUB_ENV"
          exit 113
       else
          echo -e "${YELLOW}=========================> MARKDOWN LINK CHECK <=========================${NC}"
